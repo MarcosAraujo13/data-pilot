@@ -10,9 +10,9 @@ import plotly.express as px
 import streamlit as st
 from dotenv import load_dotenv
 
-import metrics
-from assistant import ask_data_pilot
-from data_pipeline import RAW_PATH, load_clean_sales
+from data_pilot import metrics
+from data_pilot.assistant import ask_data_pilot
+from data_pilot.data_pipeline import RAW_PATH, load_clean_sales
 
 load_dotenv(Path(__file__).resolve().parent / ".env")
 

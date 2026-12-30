@@ -9,7 +9,7 @@ from typing import Any, Callable
 import pandas as pd
 from openai import OpenAI
 
-import metrics
+from data_pilot import metrics
 
 SYSTEM_PROMPT = """Você é o Data Pilot, um assistente de análise de vendas.
 Para qualquer pergunta sobre números ou vendas, chame a ferramenta adequada.

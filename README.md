@@ -1,10 +1,10 @@
 # Data Pilot
 
-O Data Pilot é um painel de vendas em Python. O Streamlit mostra receita, pedidos concluídos, ticket médio, clientes únicos e receita por cliente, com filtro por categoria e gráfico mensal. Na segunda tela, você pergunta sobre os dados em português. O modelo do OpenRouter escolhe uma ferramenta; o cálculo é feito pelas funções Python em `metrics.py`.
+O Data Pilot é um painel de vendas em Python. O Streamlit mostra receita, pedidos concluídos, ticket médio, clientes únicos e receita por cliente, com filtro por categoria e gráfico mensal. Na segunda tela, você pergunta sobre os dados em português. O modelo do OpenRouter escolhe uma ferramenta; o cálculo é feito pelas funções Python em `data_pilot/metrics.py`.
 
 ## Dados
 
-O arquivo `data/sales.csv` é uma pequena base demonstrativa fictícia, criada para este projeto porque a planilha do repositório usado nas aulas não foi fornecida neste workspace. Ela contém vendas de janeiro a março de 2025, algumas situações de pedido e uma linha duplicada para demonstrar a limpeza. Não representa uma loja real.
+O arquivo `data/raw/sales.csv` é uma pequena base demonstrativa fictícia, criada para este projeto porque a planilha do repositório usado nas aulas não foi fornecida neste workspace. Ela contém vendas de janeiro a março de 2025, algumas situações de pedido e uma linha duplicada para demonstrar a limpeza. Não representa uma loja real.
 
 O arquivo de entrada usa uma linha por pedido e estas colunas:
 
@@ -19,7 +19,7 @@ O arquivo de entrada usa uma linha por pedido e estas colunas:
 | `unit_price` | Preço unitário |
 | `status` | Situação, como concluído, cancelado ou pendente |
 
-Para usar seus dados, substitua `data/sales.csv` mantendo as colunas obrigatórias. O pipeline padroniza status conhecidos em português e inglês, remove linhas exatamente duplicadas, descarta linhas inválidas, cria `revenue = quantity * unit_price` e grava `data/sales_clean.csv` com `;` como separador e vírgula decimal. O CSV limpo é gerado automaticamente quando necessário e está ignorado pelo Git.
+Para usar seus dados, substitua `data/raw/sales.csv` mantendo as colunas obrigatórias. O pipeline padroniza status conhecidos em português e inglês, remove linhas exatamente duplicadas, descarta linhas inválidas, cria `revenue = quantity * unit_price` e grava `data/processed/sales_clean.csv` com `;` como separador e vírgula decimal. O CSV limpo é gerado automaticamente quando necessário e está ignorado pelo Git.
 
 ## Instalação e execução
 
@@ -45,7 +45,7 @@ O `.env` está no `.gitignore`; somente o modelo sem segredo, `.env.example`, de
 Para gerar o CSV limpo manualmente e iniciar a aplicação:
 
 ```powershell
-python data_pipeline.py
+python -m data_pilot.data_pipeline
 streamlit run app.py
 ```
 
@@ -53,7 +53,7 @@ O primeiro comando é opcional: o app também prepara os dados automaticamente. 
 
 ## Métricas e ferramentas do chat
 
-As funções de `metrics.py` são usadas tanto pelo painel como pelo chat:
+As funções de `data_pilot/metrics.py` são usadas tanto pelo painel como pelo chat:
 
 | Ferramenta | O que calcula |
 | --- | --- |
@@ -65,23 +65,28 @@ As funções de `metrics.py` são usadas tanto pelo painel como pelo chat:
 | `get_monthly_revenue` | Receita concluída agrupada por mês |
 | `get_revenue_per_customer` | Receita concluída dividida por clientes únicos |
 
-Todas as ferramentas aceitam `category` para filtrar uma categoria ou `null` para considerar todas. A melhoria escolhida foi **receita média por cliente**: ela aparece como um card no painel e como uma ferramenta que o modelo pode escolher no chat. O modelo recebe a descrição e os parâmetros das ferramentas, e a aplicação executa somente funções registradas em `assistant.py`.
+Todas as ferramentas aceitam `category` para filtrar uma categoria ou `null` para considerar todas. A melhoria escolhida foi **receita média por cliente**: ela aparece como um card no painel e como uma ferramenta que o modelo pode escolher no chat. O modelo recebe a descrição e os parâmetros das ferramentas, e a aplicação executa somente funções registradas em `data_pilot/assistant.py`.
 
 ## Estrutura
 
 ```text
 .
-├── app.py             # Telas do Streamlit e gráfico Plotly
-├── assistant.py       # Integração OpenRouter e ferramentas permitidas
-├── data_pipeline.py   # Leitura, limpeza e gravação dos dados
-├── metrics.py         # Cálculos compartilhados
+├── app.py             # Entrada do Streamlit
+├── data_pilot/        # Pacote Python da aplicação
+│   ├── __init__.py
+│   ├── assistant.py   # Integração OpenRouter e ferramentas permitidas
+│   ├── data_pipeline.py  # Leitura, limpeza e gravação dos dados
+│   └── metrics.py     # Cálculos compartilhados
 ├── data/
-│   └── sales.csv      # Base demonstrativa fictícia
+│   ├── raw/
+│   │   └── sales.csv  # Base demonstrativa fictícia
+│   └── processed/     # CSV limpo gerado pelo pipeline
 ├── .env.example       # Modelo local de configuração
+├── README.md
 ├── .gitignore
 └── requirements.txt
 ```
 
 ## Publicação no GitHub
 
-Crie um repositório público com um nome simples, por exemplo `data-pilot`, e publique o conteúdo deste diretório. Antes do primeiro commit, confira com `git status` que `.env` e `data/sales_clean.csv` não aparecem entre os arquivos para adicionar. O `.env.example` pode ser versionado, desde que não contenha uma chave real.
+O repositório é público. Antes de publicar alterações, confira com `git status` que `.env` e `data/processed/sales_clean.csv` não aparecem entre os arquivos para adicionar. O `.env.example` pode ser versionado, desde que não contenha uma chave real.

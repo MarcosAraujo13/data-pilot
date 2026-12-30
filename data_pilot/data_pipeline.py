@@ -7,9 +7,9 @@ from pathlib import Path
 
 import pandas as pd
 
-ROOT = Path(__file__).resolve().parent
-RAW_PATH = ROOT / "data" / "sales.csv"
-CLEAN_PATH = ROOT / "data" / "sales_clean.csv"
+ROOT = Path(__file__).resolve().parents[1]
+RAW_PATH = ROOT / "data" / "raw" / "sales.csv"
+CLEAN_PATH = ROOT / "data" / "processed" / "sales_clean.csv"
 
 REQUIRED_COLUMNS = {
     "order_id",
